@@ -303,6 +303,8 @@ button{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
   .top{gap:8px} .top .btn{padding:9px 13px;font-size:14px} .top .chip{flex:none}
   .top .ttl{flex:1;min-width:0;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 }
+#off{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));translate:-50% 0;z-index:5;padding:8px 14px;border-radius:99px;font-size:13px;font-weight:600;white-space:nowrap;color:var(--muted);background:rgba(16,19,26,.92);border:1px solid var(--line);pointer-events:none}
+#off:empty{display:none}
 </style>
 </head>
 <body>
@@ -310,6 +312,20 @@ button{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 <script src="questions.js"></script>
 <script src="explanations.js"></script>
 <script src="app.js"></script>
-<script>if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js");</script>
+<p id="off" role="status"></p>
+<script>
+// Internetsiz ishlash uchun hamma rasmni fonda keshga yuklaydi (kesh nomi sw.js dagi bilan bir xil).
+if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").then(() => navigator.serviceWorker.ready).then(async () => {
+  const cache = await caches.open("prava-v1"), have = new Set((await cache.keys()).map(r => r.url));
+  const all = [...new Set(window.QUESTIONS.filter(q => q.img).map(q => new URL("img/" + q.img, location.href).href))];
+  const todo = all.filter(u => !have.has(u)), off = document.getElementById("off");
+  if (!todo.length) return;
+  let done = all.length - todo.length, failed = 0;
+  const work = async () => { for (let u; (u = todo.pop());) { try { await cache.add(u); done++; } catch (e) { failed++; } off.textContent = "Rasmlar yuklanmoqda: " + done + " / " + all.length; } };
+  await Promise.all([1, 2, 3, 4, 5, 6].map(work));
+  off.textContent = failed ? "Rasmlar to\u2018liq yuklanmadi (" + failed + " ta qoldi). Internet bilan qayta oching" : "Internetsiz ishlashga tayyor";
+  setTimeout(() => { off.textContent = ""; }, 6000);
+});
+</script>
 </body>
 </html>

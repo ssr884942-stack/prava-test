@@ -70,7 +70,23 @@ function gateResult(store, order, ok) {
 }
 const pickGate = (all, block) => shuffle(all.filter(q => block.includes(q.b))).slice(0, EXAM.count).map(qid);
 
-if (typeof module !== 'undefined') module.exports = { EXAM, GATE, qid, blank, record, summary, grade, shuffle, pickExam, pickNew, pickMistakes, gateInfo, gateResult, pickGate };
+// Baza qayta tuzilganda (takrorlar olib tashlangan, biletlar qayta raqamlangan) eski natijalarni yangi id larga ko'chiradi.
+function migrate(store, moved, byId) {
+  if (store.v === 2) return false;
+  const q = {};
+  for (const pass of [0, 1]) for (const id in store.q) {
+    const to = moved[id];
+    if (!!to !== !!pass) continue; // avval joyida qolganlar, keyin ko'chganlar: band id ustiga yozilmaydi
+    if (byId[to || id] && !q[to || id]) q[to || id] = store.q[id];
+  }
+  store.q = q;
+  for (const b in store.bilet) if (+b > 200) delete store.bilet[b]; // 20 talik biletlar tarkibi o'zgardi
+  if (store.session && !store.session.ids.every(id => byId[id])) store.session = null;
+  store.v = 2;
+  return true;
+}
+
+if (typeof module !== 'undefined') module.exports = { migrate, EXAM, GATE, qid, blank, record, summary, grade, shuffle, pickExam, pickNew, pickMistakes, gateInfo, gateResult, pickGate };
 
 // ---- Interfeys ----
 if (typeof document !== 'undefined') (function () {
@@ -89,6 +105,7 @@ if (typeof document !== 'undefined') (function () {
 
   let store = blank();
   try { store = Object.assign(blank(), JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { /* saqlangan holat yo'q yoki buzilgan */ }
+  if (migrate(store, window.MOVED || {}, BY_ID)) try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) { /* xotira yopiq */ }
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) { /* xotira yopiq: sessiya ichida ishlayveradi */ } };
   const today = () => new Date().toLocaleDateString('sv'); // YYYY-MM-DD, mahalliy vaqt
 
