@@ -277,6 +277,25 @@ body::after{left:-18vmax;bottom:-20vmax;background:radial-gradient(circle,rgba(9
   @keyframes hop{0%{opacity:0;transform:translateY(20px) scale(.4)}60%{transform:translateY(-8px) scale(1.15)}}
   @keyframes beat{50%{transform:scale(1.07)}}
 }
+/* telefon */
+button{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.nav{margin-bottom:calc(-56px - env(safe-area-inset-bottom))}
+@media (max-width:480px){
+  body{min-height:100dvh}
+  #app{padding-inline:14px;gap:18px}
+  .top,.nav{margin-inline:-14px;padding-inline:14px}
+  .head{gap:12px}
+  .logo{width:46px;height:46px;border-radius:14px;font-size:20px}
+  h1{font-size:20px} .head .grow h1{white-space:nowrap}
+  .head .muted{font-size:13.5px;line-height:1.35}
+  .stat{padding:10px 8px} .stat b{font-size:14px;white-space:nowrap} .stat span{font-size:11.5px;line-height:1.3}
+  .act.main b{font-size:17px}
+  .pills{display:grid;grid-template-columns:repeat(10,1fr);gap:5px}
+  .pill{width:auto;height:auto;aspect-ratio:1;border-radius:8px;font-size:13px;padding:0}
+  .row .btn{flex:1 1 100%}
+  .top{gap:8px} .top .btn{padding:9px 13px;font-size:14px} .top .chip{flex:none}
+  .top .ttl{flex:1;min-width:0;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+}
 </style>
 </head>
 <body>
