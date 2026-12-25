@@ -71,8 +71,10 @@ function gateResult(store, order, ok) {
 const pickGate = (all, block) => shuffle(all.filter(q => block.includes(q.b))).slice(0, EXAM.count).map(qid);
 
 // Baza qayta tuzilganda (takrorlar olib tashlangan, biletlar qayta raqamlangan) eski natijalarni yangi id larga ko'chiradi.
-function migrate(store, moved, byId) {
-  if (store.v === 2) return false;
+// moved: { bazaVersiyasi: { eskiId: yangiId } }; store.v yo'q bo'lsa 1-versiya.
+function migrate(store, maps, byId) {
+  if (store.v === 3) return false;
+  const moved = maps[store.v || 1] || {};
   const q = {};
   for (const pass of [0, 1]) for (const id in store.q) {
     const to = moved[id];
@@ -82,7 +84,7 @@ function migrate(store, moved, byId) {
   store.q = q;
   for (const b in store.bilet) if (+b > 200) delete store.bilet[b]; // 20 talik biletlar tarkibi o'zgardi
   if (store.session && !store.session.ids.every(id => byId[id])) store.session = null;
-  store.v = 2;
+  store.v = 3;
   return true;
 }
 
